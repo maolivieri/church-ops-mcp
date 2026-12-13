@@ -1,0 +1,12 @@
+{
+  "name": "@church-ops-mcp/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Domain, scheduling optimizer and analyses. Pure TypeScript: no I/O, no dependencies.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,126 @@
+# Agent workflows from agentic-dev-harness. Each job is a thin call into a
+# reusable workflow; the prompts, guardrails and tool allowlists live there.
+#
+# Needs, once per repository:
+#   - the Claude GitHub app installed (https://github.com/apps/claude), and
+#   - one secret: CLAUDE_CODE_OAUTH_TOKEN (`claude setup-token`) or ANTHROPIC_API_KEY.
+#
+# Autonomy — how much a human gates before the pull request. Set at install;
+# override any time with the repository variable HARNESS_AUTONOMY.
+#   gated  a maintainer applies agent:refine, answers, then applies agent:implement
+#   auto   a maintainer applies agent:refine; replying to the refiner's
+#          questions starts a new round; a ticket with no open questions goes
+#          straight to implementation
+#   full   like auto, and opening a ticket (by someone with write access)
+#          starts refinement by itself
+# In every level a human answers open questions, reviews and merges.
+name: agents
+
+on:
+  issues:
+    types: [opened, labeled]
+  issue_comment:
+    types: [created]
+  pull_request:
+    types: [opened, ready_for_review, labeled]
+
+concurrency:
+  group: agents-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  refine:
+    if: >-
+      (github.event_name == 'issues' && github.event.action == 'labeled' &&
+       github.event.label.name == 'agent:refine') ||
+      (github.event_name == 'issues' && github.event.action == 'opened' &&
+       contains(github.event.issue.labels.*.name, 'ticket') &&
+       (vars.HARNESS_AUTONOMY || 'auto') == 'full') ||
+      (github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
+       contains(github.event.issue.labels.*.name, 'agent:needs-answers') &&
+       github.event.comment.user.type != 'Bot' &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+       (vars.HARNESS_AUTONOMY || 'auto') != 'gated')
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
+    uses: maolivieri/agentic-dev-harness/.github/workflows/agent-refine.yml@v1.3
+    with:
+      issue: ${{ github.event.issue.number }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+  implement:
+    if: >-
+      github.event_name == 'issues' && github.event.action == 'labeled' &&
+      github.event.label.name == 'agent:implement'
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      id-token: write
+    uses: maolivieri/agentic-dev-harness/.github/workflows/agent-implement.yml@v1.3
+    with:
+      issue: ${{ github.event.issue.number }}
+      setup: npm ci
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+  # auto / full: the refiner said the ticket is ready, so build it now.
+  implement-after-refine:
+    needs: refine
+    if: needs.refine.outputs.ready == 'true' && (vars.HARNESS_AUTONOMY || 'auto') != 'gated'
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      id-token: write
+    uses: maolivieri/agentic-dev-harness/.github/workflows/agent-implement.yml@v1.3
+    with:
+      issue: ${{ github.event.issue.number }}
+      setup: npm ci
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+  # A maintainer applies agent:fix on an agent's pull request: the implementer
+  # fixes what CI and the reviewer found, on the same branch.
+  fix:
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'labeled' &&
+      github.event.label.name == 'agent:fix' &&
+      startsWith(github.event.pull_request.head.ref, 'agent/') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: read
+      actions: read
+      id-token: write
+    uses: maolivieri/agentic-dev-harness/.github/workflows/agent-fix.yml@v1.3
+    with:
+      pr: ${{ github.event.pull_request.number }}
+      branch: ${{ github.event.pull_request.head.ref }}
+      setup: npm ci
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+  review:
+    if: >-
+      github.event_name == 'pull_request' && !github.event.pull_request.draft &&
+      (github.event.action != 'labeled' || github.event.label.name == 'agent:review')
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      id-token: write
+    uses: maolivieri/agentic-dev-harness/.github/workflows/agent-review.yml@v1.3
+    with:
+      pr: ${{ github.event.pull_request.number }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

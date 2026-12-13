@@ -1,0 +1,14 @@
+{
+  "name": "@church-ops-mcp/adapter-fixture",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Fictitious church data (seeded, reproducible) for demos and tests. No real person's data, ever.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@church-ops-mcp/core": "0.1.0"
+  }
+}
