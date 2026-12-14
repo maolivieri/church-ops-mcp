@@ -1,0 +1,8 @@
+node_modules/
+coverage/
+.env
+.env.*
+!.env.example
+# Real church data never lives in this repository.
+data/
+*.log
