@@ -35,9 +35,14 @@ export interface RosterView {
 
 export const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-/** First and last possible day of a month, as text (never through `Date`). */
+const isLeapYear = (year: number) => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+
+/** First and last day of a month, as text (never through `Date`). */
 export function monthRange(month: Month): { from: string; to: string } {
-  return { from: `${month}-01`, to: `${month}-31` };
+  const year = Number(month.slice(0, 4));
+  const m = Number(month.slice(5, 7));
+  const days = m === 2 ? (isLeapYear(year) ? 29 : 28) : [4, 6, 9, 11].includes(m) ? 30 : 31;
+  return { from: `${month}-01`, to: `${month}-${String(days).padStart(2, "0")}` };
 }
 
 const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
