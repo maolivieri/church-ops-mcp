@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Domain, scheduling optimizer and analyses. Pure TypeScript: no I/O, no dependencies.",
+  "description": "Domain types, the DataSource port and read-only analyses. No business rules (they live in church-ops), no I/O, no dependencies.",
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts"

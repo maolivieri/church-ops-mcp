@@ -1,6 +1,6 @@
 # 0001 — A deterministic optimizer builds schedules; the LLM only explains
 
-- **Status:** accepted
+- **Status:** accepted; where the optimizer lives superseded by [0002](0002-business-rules-live-in-church-ops.md)
 - **Date:** 2026-12-13
 
 ## Context

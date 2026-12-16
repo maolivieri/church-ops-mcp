@@ -11,14 +11,14 @@ bridge.
 | Culto | A service on a day and time | `Service` (`date` YYYY-MM-DD, `time` HH:MM) |
 | Vaga | One person-sized place: a role at a service | `Seat` |
 | Escala | The assignments of a service or a month | `Assignment[]`, `Proposal` |
-| Proposta | A schedule the optimizer built, not saved yet | `Proposal` |
-| Travar | The leader fixes an assignment; the optimizer keeps it | `locked` (H6) |
+| Proposta | A schedule church-ops' optimizer built, not saved yet | `Proposal`, `DataSource.proposeSchedule` |
+| Travar | The leader fixes an assignment; the optimizer keeps it | `ProposalRequest.locked` |
 | Ausência / indisponibilidade | A day someone said **in advance** they cannot serve | `Unavailability` |
 | Falta | Someone was scheduled and **did not come** — known only after the service | `AttendanceRecord` (`status: "absent"`) |
-| Limite do mês | Maximum services per person per month | `Ministry.monthlyLimit`, `Volunteer.monthlyLimit` (H4) |
-| Combinação | Two roles one person may hold at one service (voz + violão) | `Ministry.allowedCombos` (H5) |
-| Carga | Services a person serves in the plan | `metrics.load` |
-| Disponibilidade (capacidade) | Planned services a person could serve at | `metrics.capacity` |
-| Rodízio justo | Each person's share (carga ÷ disponibilidade) as even as possible | S2 |
+| Limite do mês | Maximum services per person per month (church-ops rule) | `Ministry.monthlyLimit`, `Volunteer.monthlyLimit` |
+| Combinação | Two roles one person may hold at one service (voz + violão) (church-ops rule) | `Ministry.allowedCombos` |
+| Carga | Services a person serves in the proposal | `Proposal.load` |
+| Disponibilidade (capacidade) | Services in the month a person could serve at | `Proposal.capacity` |
+| Rodízio justo | Each person's share (carga ÷ disponibilidade) as even as possible — church-ops' optimizer | — |
 | Parceria | Two people who served at the same service | — (analysis, planned) |
-| Líder | Who builds the schedule and sees attendance | church-ops leader token |
+| Líder | Who builds the schedule and sees attendance; the server acts as them | the leader's own church-ops key |

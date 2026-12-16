@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Fictitious church data (seeded, reproducible) for demos and tests. No real person's data, ever.",
+  "description": "A fake church-ops for tests: fictitious, seeded data and a naive stand-in for the schedule optimizer. No real person's data, ever.",
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts"

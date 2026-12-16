@@ -16,3 +16,10 @@ One entry per pull request at most; keep each to a few lines.
   in the brute-force benchmark — those need the month reorganised.
 - Watch out: TypeScript runs on Node type stripping — `.ts` imports, no enums.
   typescript-eslint supports TypeScript < 6.1, so TypeScript is pinned to ~6.0.
+
+## 2026-12-16 — rules move to church-ops (ADR 0002)
+- Removed rules, optimizer and their tests from `packages/core`; reference is
+  commit 9c3bb8a. `DataSource.proposeSchedule` asks church-ops.
+- Watch out: a ticket that needs a business rule belongs in church-ops — say
+  so and stop. `fake-proposal.ts` is naive on purpose; don't "improve" it
+  into a second optimizer.

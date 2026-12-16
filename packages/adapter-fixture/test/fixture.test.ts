@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { buildSchedule, violations } from "@church-ops-mcp/core";
 import { FixtureSource, VOLUNTEERS, generate, sundaysOf } from "../src/index.ts";
 
 describe("fixture church", () => {
@@ -49,25 +48,20 @@ describe("fixture church", () => {
     ]);
   });
 
-  it("plans January for the whole ministry without breaking a rule", async () => {
+  it("answers a schedule proposal without saving it (fake optimizer)", async () => {
     const source = new FixtureSource();
-    const ministry = await source.getMinistry("worship");
-    const volunteers = await source.getVolunteers("worship");
-    const services = await source.getServices("2027-01-01", "2027-01-31");
-    const unavailability = await source.getUnavailability("2027-01-01", "2027-01-31");
-    const history = await source.getHistory("worship", "2026-10-01", "2026-12-31");
-    const p = buildSchedule({ ministry, volunteers, services, unavailability, history });
-
-    for (const a of p.assignments) {
-      const volunteer = volunteers.find((v) => v.id === a.volunteerId)!;
-      const service = services.find((s) => s.id === a.serviceId)!;
-      const days = new Set(unavailability.filter((u) => u.volunteerId === volunteer.id).map((u) => u.date));
-      const others = p.assignments.filter((x) => x !== a);
-      expect(
-        violations({ ministry, volunteer, serviceId: a.serviceId, serviceDate: service.date, roleId: a.roleId, unavailableDays: days, assignments: others }),
-      ).toEqual([]);
-    }
-    expect(p.metrics.seats).toBe(35);
-    expect(p.metrics.filled).toBeGreaterThanOrEqual(33);
+    const p = await source.proposeSchedule({
+      ministryId: "worship",
+      month: "2027-01",
+      locked: [{ serviceId: "2027-01-10", roleId: "drums", volunteerId: "kevin" }],
+      extraUnavailability: [{ volunteerId: "jim", date: "2027-01-17" }],
+    });
+    expect(p.assignments).toContainEqual({ serviceId: "2027-01-10", roleId: "drums", volunteerId: "kevin" });
+    expect(p.assignments.filter((a) => a.serviceId === "2027-01-17").map((a) => a.volunteerId)).not.toContain("jim");
+    expect(p.assignments.length + p.gaps.length).toBeGreaterThan(0);
+    expect(await source.getAssignments("worship", "2027-01-01", "2027-01-31")).toEqual([]);
+    expect(await source.getUnavailability("2027-01-17", "2027-01-17")).not.toContainEqual(
+      expect.objectContaining({ volunteerId: "jim" }),
+    );
   });
 });
