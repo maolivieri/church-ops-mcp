@@ -29,7 +29,7 @@ npm workspaces, one package per box:
 | `@church-ops-mcp/core` | nothing (enforced by eslint `no-restricted-imports`) | types + `DataSource`; analyses planned |
 | `@church-ops-mcp/adapter-fixture` | core | fake church-ops for tests |
 | `@church-ops-mcp/adapter-church-ops` | core, zod | planned — needs church-ops API tickets |
-| `@church-ops-mcp/server` | core, adapters, `@modelcontextprotocol/sdk` | planned |
+| `@church-ops-mcp/server` | core, adapters, `@modelcontextprotocol/sdk`, zod | stdio server: `get_schedule`, `church-ops://roster`, `church-ops://schedule/{yyyy-mm}`; fixture source only (`CHURCH_OPS_SOURCE=fixture`) |
 
 TypeScript runs straight on Node (type stripping): no build step until a
 package is published.

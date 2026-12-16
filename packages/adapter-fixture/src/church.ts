@@ -74,6 +74,12 @@ export interface FixtureOptions {
   /** The month to plan; earlier months become history. */
   month?: Month;
   historyMonths?: number;
+  /**
+   * Also schedule the planned month by hand, leaving a few seats open (bass at
+   * the first service, drums at the last). Off by default: the planned month
+   * starts empty.
+   */
+  scheduledMonth?: boolean;
 }
 
 export interface FixtureData {
@@ -82,7 +88,7 @@ export interface FixtureData {
   /** Services of the history months and of the planned month. */
   services: Service[];
   unavailability: Unavailability[];
-  /** Past assignments only; the planned month starts empty. */
+  /** Past assignments; the planned month is empty unless `scheduledMonth` is set. */
   assignments: Assignment[];
   attendance: AttendanceRecord[];
   month: Month;
@@ -144,6 +150,25 @@ export function generate(options: FixtureOptions = {}): FixtureData {
     for (const volunteerId of [...here].sort()) {
       attendance.push({ serviceId: service.id, volunteerId, status: random() < 0.92 ? "present" : "absent" });
     }
+  }
+
+  if (options.scheduledMonth) {
+    // Deterministic and random-free, so the history above is unchanged.
+    const planned = services.filter((s) => s.date.startsWith(month));
+    planned.forEach((service, index) => {
+      const away = new Set(unavailability.filter((u) => u.date === service.date).map((u) => u.volunteerId));
+      const here = new Set<string>();
+      const leftOpen = index === 0 ? "bass" : index === planned.length - 1 ? "drums" : undefined;
+      for (const role of WORSHIP.roles) {
+        if (role.id === leftOpen) continue;
+        for (let i = 0; i < role.needed; i++) {
+          const person = VOLUNTEERS.find((v) => v.roleIds.includes(role.id) && !away.has(v.id) && !here.has(v.id));
+          if (!person) continue;
+          here.add(person.id);
+          assignments.push({ serviceId: service.id, roleId: role.id, volunteerId: person.id });
+        }
+      }
+    });
   }
 
   return { ministry: WORSHIP, volunteers: VOLUNTEERS, services, unavailability, assignments, attendance, month, historyMonths };

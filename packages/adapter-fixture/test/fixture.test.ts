@@ -12,6 +12,20 @@ describe("fixture church", () => {
     expect(generate().services.filter((s) => s.date.startsWith("2027-01"))).toHaveLength(5);
   });
 
+  it("can schedule the planned month by hand, with seats left open, without changing history", () => {
+    const plain = generate();
+    const planned = generate({ scheduledMonth: true });
+    const inMonth = planned.assignments.filter((a) => a.serviceId.startsWith("2027-01"));
+    expect(plain.assignments.some((a) => a.serviceId.startsWith("2027-01"))).toBe(false);
+    expect(planned.assignments.filter((a) => !a.serviceId.startsWith("2027-01"))).toEqual(plain.assignments);
+    expect(inMonth.length).toBeGreaterThan(0);
+    expect(inMonth.some((a) => a.serviceId === "2027-01-03" && a.roleId === "bass")).toBe(false);
+    expect(inMonth.some((a) => a.serviceId === "2027-01-31" && a.roleId === "drums")).toBe(false);
+    for (const a of inMonth) {
+      expect(VOLUNTEERS.find((v) => v.id === a.volunteerId)!.roleIds).toContain(a.roleId);
+    }
+  });
+
   it("uses only fictitious first names", () => {
     for (const v of VOLUNTEERS) expect(v.name).toMatch(/^[A-Z][a-z]+$/);
   });
