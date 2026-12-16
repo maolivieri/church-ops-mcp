@@ -28,3 +28,7 @@ One entry per pull request at most; keep each to a few lines.
 - Added `packages/server` (stdio): `get_schedule`, `church-ops://roster`, `church-ops://schedule/{yyyy-mm}`. Tests use a real `Client` over `InMemoryTransport`.
 - Fixture got `scheduledMonth` (off by default; bass open at the first service, drums at the last). The server's `fixture` source turns it on.
 - Watch out: `CHURCH_OPS_SOURCE` has no default on purpose; `CHURCH_OPS_MINISTRY` (default `worship`) only feeds the resources.
+
+## 2026-12-16 — #4 list_availability tool
+- Added `list_availability` (packages/server/src/availability.ts): per service and role, available / unavailable (with note), informative assigned: true, optional role and volunteer filters (unknown id is an error).
+- Watch out: the fixture draws random absences; tests that need a given one add it with saveUnavailability, or use explicit data in the pure function. The monthly limit is church-ops rule and stays out.
