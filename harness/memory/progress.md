@@ -23,3 +23,8 @@ One entry per pull request at most; keep each to a few lines.
 - Watch out: a ticket that needs a business rule belongs in church-ops — say
   so and stop. `fake-proposal.ts` is naive on purpose; don't "improve" it
   into a second optimizer.
+
+## 2026-12-16 — #3 MCP server with get_schedule
+- Added `packages/server` (stdio): `get_schedule`, `church-ops://roster`, `church-ops://schedule/{yyyy-mm}`. Tests use a real `Client` over `InMemoryTransport`.
+- Fixture got `scheduledMonth` (off by default; bass open at the first service, drums at the last). The server's `fixture` source turns it on.
+- Watch out: `CHURCH_OPS_SOURCE` has no default on purpose; `CHURCH_OPS_MINISTRY` (default `worship`) only feeds the resources.
