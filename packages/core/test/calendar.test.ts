@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monthRange } from "../src/schedule.ts";
+import { monthRange } from "../src/index.ts";
 
 describe("monthRange", () => {
   it("ends January on the 31st and April on the 30th", () => {

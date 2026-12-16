@@ -1,13 +1,14 @@
-import type {
-  Assignment,
-  DataSource,
-  Day,
-  History,
-  Ministry,
-  Proposal,
-  ProposalRequest,
-  Unavailability,
-  Volunteer,
+import {
+  type Assignment,
+  type DataSource,
+  type Day,
+  type History,
+  type Ministry,
+  type Proposal,
+  type ProposalRequest,
+  type Unavailability,
+  type Volunteer,
+  monthRange,
 } from "@church-ops-mcp/core";
 import { type FixtureData, type FixtureOptions, generate } from "./church.ts";
 import { fakeProposal } from "./fake-proposal.ts";
@@ -62,8 +63,7 @@ export class FixtureSource implements DataSource {
 
   async proposeSchedule(request: ProposalRequest): Promise<Proposal> {
     const ministry = await this.getMinistry(request.ministryId);
-    const from = `${request.month}-01`;
-    const to = `${request.month}-31`;
+    const { from, to } = monthRange(request.month);
     return fakeProposal({
       request,
       ministry,

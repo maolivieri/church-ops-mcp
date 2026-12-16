@@ -1,7 +1,7 @@
-import type { DataSource } from "@church-ops-mcp/core";
+import { type DataSource, MONTH_PATTERN, monthRange } from "@church-ops-mcp/core";
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { MONTH_PATTERN, buildRoster, buildSchedule, monthRange, type ScheduleView } from "./schedule.ts";
+import { buildRoster, buildSchedule, type ScheduleView } from "./schedule.ts";
 
 export interface ServerOptions {
   /** Ministry used by the resources, which take no ministry parameter. */

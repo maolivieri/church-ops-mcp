@@ -78,4 +78,15 @@ describe("fixture church", () => {
       expect.objectContaining({ volunteerId: "jim" }),
     );
   });
+  it("asks only for real days of the month (no February 31st)", async () => {
+    const source = new FixtureSource();
+    const asked: string[] = [];
+    const getServices = source.getServices.bind(source);
+    source.getServices = async (from, to) => {
+      asked.push(from, to);
+      return getServices(from, to);
+    };
+    await source.proposeSchedule({ ministryId: "worship", month: "2027-02" });
+    expect(asked).toEqual(["2027-02-01", "2027-02-28"]);
+  });
 });
