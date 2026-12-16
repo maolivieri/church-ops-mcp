@@ -22,11 +22,11 @@ export interface Ministry {
   name: string;
   /** In the order a leader reads them (vocals first, then instruments…). */
   roles: Role[];
-  /** Default maximum services per volunteer per month (H4). */
+  /** Default maximum services per volunteer per month (a church-ops rule). */
   monthlyLimit: number;
   /**
-   * Role pairs one person may hold at the same service (H5), e.g. vocals +
-   * acoustic guitar. Order inside a pair does not matter.
+   * Role pairs one person may hold at the same service, e.g. vocals +
+   * acoustic guitar. Data from church-ops, shown to leaders; never enforced here.
    */
   allowedCombos: [string, string][];
 }
@@ -36,7 +36,7 @@ export interface Volunteer {
   /** First name only: the core never needs more about a person. */
   name: string;
   roleIds: string[];
-  /** Overrides the ministry's `monthlyLimit` for this person (H4). */
+  /** Overrides the ministry's `monthlyLimit` for this person. */
   monthlyLimit?: number;
 }
 
@@ -76,4 +76,38 @@ export interface History {
   services: Service[];
   assignments: Assignment[];
   attendance: AttendanceRecord[];
+}
+
+/**
+ * A request for a schedule proposal. The schedule itself is built by
+ * church-ops, where the rules live; this server only asks and explains.
+ */
+export interface ProposalRequest {
+  ministryId: string;
+  month: Month;
+  /** Assignments the leader wants kept as they are. */
+  locked?: Assignment[];
+  /** "What if" absences, not saved: "and if Jim travels on the 17th?" */
+  extraUnavailability?: Unavailability[];
+}
+
+/**
+ * What church-ops answers. Provisional: the final shape comes with the
+ * church-ops API ticket and its OpenAPI document.
+ */
+export interface Proposal {
+  ministryId: string;
+  month: Month;
+  assignments: Assignment[];
+  /** Seats nobody could take, with why each person who plays the role could not. */
+  gaps: {
+    serviceId: string;
+    roleId: string;
+    excluded: { volunteerId: string; reasons: string[] }[];
+  }[];
+  /** Locks that break a rule: kept with a warning, or dropped if never valid. */
+  lockedProblems: { assignment: Assignment; reasons: string[]; kept: boolean }[];
+  /** Services each volunteer serves in the proposal / could serve at. */
+  load: Record<string, number>;
+  capacity: Record<string, number>;
 }

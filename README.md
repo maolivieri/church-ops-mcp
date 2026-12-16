@@ -6,33 +6,34 @@ re-plan, explain why each person is where they are; track absences and
 attendance; find forgotten and overused songs and candidates for a service
 from the sermon's theme.
 
-**The LLM interprets and explains; a deterministic optimizer decides.** A
-schedule is never written by the model: it is built by
-[`packages/core`](packages/core) under hard rules (coverage of every role,
-monthly limits, fair rotation, absences), and saved only after a leader
-approves it.
+**The LLM interprets and explains; deterministic code decides.** A schedule
+is never written by the model: it is built by
+[church-ops](https://github.com/maolivieri/church-ops)' optimizer, under the
+rules that live with the data (who plays what, absences, monthly limits, fair
+rotation), and saved only after a leader approves it. This server holds no
+business rules: it is a safe interface over the church-ops API, acting as the
+leader who uses it.
 
 ```mermaid
 flowchart LR
     U[Leader] -- asks --> C[Claude / MCP client]
     C -- tools --> S[server]
-    S --> K[core: rules + optimizer]
     S --> P{{DataSource}}
-    P --> F[fixture: fictitious church]
-    P --> A[church-ops API]
+    P --> A[church-ops API<br/>rules + optimizer]
+    P -.tests.-> F[fake church-ops]
 ```
 
-Data comes from [church-ops](https://github.com/maolivieri/church-ops)
-through its API, or from a fictitious church generated from a seed (first
-names of The Office characters) for demos and tests. No real person's data,
-lyrics or chord charts live in this repository.
+Tests use a fake church-ops with a fictitious church generated from a seed
+(first names of The Office characters). No real person's data, lyrics or
+chord charts live in this repository.
 
 ## Status
 
 | Piece | State |
 | ----- | ----- |
-| Rules H1–H6 and optimizer v0 (coverage, fair rotation) | ✅ property-tested, benchmarked against brute force |
-| Fixture church | ✅ |
+| Domain types and `DataSource` port | ✅ |
+| Fake church-ops for tests | ✅ |
+| Schedule optimizer | moving to church-ops ([reference implementation](https://github.com/maolivieri/church-ops-mcp/tree/9c3bb8acda71d9533d05bc4bd37921751b88d54d/packages/core)) |
 | MCP server (stdio) with query tools | next |
 | `build_schedule` / `swap_volunteer` / `explain_schedule`, repertoire | planned |
 | church-ops adapter | waits for the church-ops API tickets |

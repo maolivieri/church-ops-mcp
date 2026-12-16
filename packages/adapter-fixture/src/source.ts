@@ -1,9 +1,24 @@
-import type { Assignment, DataSource, Day, History, Ministry, Unavailability, Volunteer } from "@church-ops-mcp/core";
+import type {
+  Assignment,
+  DataSource,
+  Day,
+  History,
+  Ministry,
+  Proposal,
+  ProposalRequest,
+  Unavailability,
+  Volunteer,
+} from "@church-ops-mcp/core";
 import { type FixtureData, type FixtureOptions, generate } from "./church.ts";
+import { fakeProposal } from "./fake-proposal.ts";
 
 const inRange = (day: Day, from: Day, to: Day) => day >= from && day <= to;
 
-/** In-memory `DataSource` over generated data. Saves change only this instance. */
+/**
+ * A fake church-ops for tests and development: in-memory, over generated data.
+ * Saves change only this instance. `proposeSchedule` is a stand-in — the real
+ * optimizer and its rules live in church-ops.
+ */
 export class FixtureSource implements DataSource {
   readonly data: FixtureData;
 
@@ -43,6 +58,19 @@ export class FixtureSource implements DataSource {
       assignments: await this.getAssignments(ministryId, from, to),
       attendance: structuredClone(this.data.attendance.filter((a) => ids.has(a.serviceId))),
     };
+  }
+
+  async proposeSchedule(request: ProposalRequest): Promise<Proposal> {
+    const ministry = await this.getMinistry(request.ministryId);
+    const from = `${request.month}-01`;
+    const to = `${request.month}-31`;
+    return fakeProposal({
+      request,
+      ministry,
+      volunteers: await this.getVolunteers(request.ministryId),
+      services: await this.getServices(from, to),
+      unavailability: [...(await this.getUnavailability(from, to)), ...(request.extraUnavailability ?? [])],
+    });
   }
 
   async saveUnavailability(entries: Unavailability[]): Promise<void> {
