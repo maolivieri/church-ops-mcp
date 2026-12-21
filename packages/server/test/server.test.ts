@@ -74,7 +74,7 @@ describe("get_schedule", () => {
 describe("resources", () => {
   it("lists the tool, the roster and the schedule template", async () => {
     const client = await connect(true);
-    expect((await client.listTools()).tools.map((t) => t.name)).toEqual(["get_schedule", "list_availability"]);
+    expect((await client.listTools()).tools.map((t) => t.name)).toEqual(["get_schedule", "list_availability", "record_unavailability"]);
     expect((await client.listResources()).resources.map((r) => r.uri)).toEqual(["church-ops://roster"]);
     expect((await client.listResourceTemplates()).resourceTemplates.map((t) => t.uriTemplate)).toEqual([
       "church-ops://schedule/{yyyy-mm}",
