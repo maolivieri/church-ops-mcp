@@ -36,3 +36,7 @@ One entry per pull request at most; keep each to a few lines.
 ## 2026-12-21 — #5 record_unavailability tool
 - Added `record_unavailability` (packages/server/src/unavailability.ts): name→id by exact first name (case/accents ignored) or id, calendar date validation without `Date`, existing days filtered before `saveUnavailability`. Two-step write = `dryRun` first, then the same call; the client asks the leader (`readOnlyHint: false`, `idempotentHint: true`).
 - Watch out: `FixtureSource` data arrays are shared across instances; in tests reassign (`source.data.x = [...]`) instead of `push`, or later tests see the change.
+
+## 2026-12-21 — #6 attendance_report tool
+- Added `buildAttendanceReport` (core/attendance.ts, pure counting) and `attendance_report` (server): per volunteer scheduled (1 per service), served, absent (falta), pending (no record), declaredAbsences (ausência avisada). Period `from`/`to` inclusive, max 366 days; `isCalendarDay`/`daysBetween` added to core calendar (no `Date`).
+- Watch out: a church-ops refusal (leaders only) is just a thrown error from `getHistory`, passed on as the tool error. The real attendance format is still provisional.

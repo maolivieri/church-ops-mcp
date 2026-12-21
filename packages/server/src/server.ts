@@ -1,6 +1,7 @@
-import { type DataSource, MONTH_PATTERN, monthRange } from "@church-ops-mcp/core";
+import { buildAttendanceReport, type DataSource, MONTH_PATTERN, monthRange } from "@church-ops-mcp/core";
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { parsePeriod } from "./attendance.ts";
 import { buildAvailability, type AvailabilityView } from "./availability.ts";
 import { buildRoster, buildSchedule, type ScheduleView } from "./schedule.ts";
 import { parseDates, planUnavailability, resolveVolunteer } from "./unavailability.ts";
@@ -151,6 +152,43 @@ export function createServer(source: DataSource, options: ServerOptions = {}): M
         return {
           content: [{ type: "text", text: json(result) }],
           structuredContent: result as unknown as Record<string, unknown>,
+        };
+      } catch (error) {
+        return { isError: true, content: [{ type: "text", text: (error as Error).message }] };
+      }
+    },
+  );
+
+  server.registerTool(
+    "attendance_report",
+    {
+      title: "Frequência no período",
+      description:
+        "Per volunteer of the ministry, in a period (from/to inclusive, YYYY-MM-DD, at most 366 days): `scheduled` (once per service), `served`, `absent` (falta: scheduled and did not come), `pending` (scheduled, no attendance record yet) and `declaredAbsences` (ausência avisada: days of declared unavailability, scheduled or not). Falta and ausência avisada are different things. scheduled = served + absent + pending. Ordered by absent, then declaredAbsences. Only counts; judges no one. If church-ops refuses (leaders only), say so and show nothing else.",
+      inputSchema: {
+        ministry: z.string().min(1).describe("Ministry id, e.g. worship"),
+        from: z.string().describe("First day, YYYY-MM-DD"),
+        to: z.string().describe("Last day, YYYY-MM-DD (inclusive)"),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ ministry, from, to }) => {
+      try {
+        const period = parsePeriod(from, to);
+        const [volunteers, history, unavailability] = await Promise.all([
+          source.getVolunteers(ministry),
+          source.getHistory(ministry, period.from, period.to),
+          source.getUnavailability(period.from, period.to),
+        ]);
+        const view = {
+          ministry,
+          from: period.from,
+          to: period.to,
+          volunteers: buildAttendanceReport({ volunteers, ...history, unavailability, ...period }),
+        };
+        return {
+          content: [{ type: "text", text: json(view) }],
+          structuredContent: view as unknown as Record<string, unknown>,
         };
       } catch (error) {
         return { isError: true, content: [{ type: "text", text: (error as Error).message }] };
