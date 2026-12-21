@@ -15,6 +15,8 @@ bridge.
 | Travar | The leader fixes an assignment; the optimizer keeps it | `ProposalRequest.locked` |
 | Ausência / indisponibilidade | A day someone said **in advance** they cannot serve | `Unavailability` |
 | Falta | Someone was scheduled and **did not come** — known only after the service | `AttendanceRecord` (`status: "absent"`) |
+| Frequência | Per person in a period: scheduled (once per service), served, falta, pending, declared absences. Counting only | `buildAttendanceReport`, `attendance_report` |
+| Pendente | Scheduled, but no attendance record yet (service not held, or not logged) | `AttendanceRow.pending` |
 | Limite do mês | Maximum services per person per month (church-ops rule) | `Ministry.monthlyLimit`, `Volunteer.monthlyLimit` |
 | Combinação | Two roles one person may hold at one service (voz + violão) (church-ops rule) | `Ministry.allowedCombos` |
 | Carga | Services a person serves in the proposal | `Proposal.load` |
