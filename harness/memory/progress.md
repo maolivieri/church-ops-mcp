@@ -36,3 +36,7 @@ One entry per pull request at most; keep each to a few lines.
 ## 2026-12-21 — #5 record_unavailability tool
 - Added `record_unavailability` (packages/server/src/unavailability.ts): name→id by exact first name (case/accents ignored) or id, calendar date validation without `Date`, existing days filtered before `saveUnavailability`. Two-step write = `dryRun` first, then the same call; the client asks the leader (`readOnlyHint: false`, `idempotentHint: true`).
 - Watch out: `FixtureSource` data arrays are shared across instances; in tests reassign (`source.data.x = [...]`) instead of `push`, or later tests see the change.
+
+## 2026-12-21 — #7 partnerships tool
+- Added `partnerships` (core, pure) and the `partnerships` tool: counts services served together (absent = not served; no attendance record = scheduled counts; two roles = once). Only people scheduled in the period are listed; `limit` (default 10) cuts both lists, `total` is the full size. With `volunteer`, `a` is always that person.
+- Watch out: the tool validates days with `parseDates` and rejects `from` after `to`; the fixture's history is 2026-10..12.
