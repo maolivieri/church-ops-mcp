@@ -20,5 +20,5 @@ bridge.
 | Carga | Services a person serves in the proposal | `Proposal.load` |
 | Disponibilidade (capacidade) | Services in the month a person could serve at | `Proposal.capacity` |
 | Rodízio justo | Each person's share (carga ÷ disponibilidade) as even as possible — church-ops' optimizer | — |
-| Parceria | Two people who served at the same service | — (analysis, planned) |
+| Parceria | Two people who served at the same service | `partnerships` in `packages/core` and the `partnerships` tool (attended only; two roles count once) |
 | Líder | Who builds the schedule and sees attendance; the server acts as them | the leader's own church-ops key |

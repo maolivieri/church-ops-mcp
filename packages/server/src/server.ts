@@ -2,6 +2,7 @@ import { type DataSource, MONTH_PATTERN, monthRange } from "@church-ops-mcp/core
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { buildAvailability, type AvailabilityView } from "./availability.ts";
+import { buildPartnerships } from "./partnerships.ts";
 import { buildRoster, buildSchedule, type ScheduleView } from "./schedule.ts";
 import { parseDates, planUnavailability, resolveVolunteer } from "./unavailability.ts";
 
@@ -91,6 +92,49 @@ export function createServer(source: DataSource, options: ServerOptions = {}): M
         const view = await loadAvailability(source, ministry, month, {
           ...(role !== undefined && { role }),
           ...(volunteer !== undefined && { volunteer }),
+        });
+        return {
+          content: [{ type: "text", text: json(view) }],
+          structuredContent: view as unknown as Record<string, unknown>,
+        };
+      } catch (error) {
+        return { isError: true, content: [{ type: "text", text: (error as Error).message }] };
+      }
+    },
+  );
+
+  server.registerTool(
+    "partnerships",
+    {
+      title: "Parcerias",
+      description:
+        "Who served together in a period: pairs ranked by how many services they served at together (people recorded absent do not count; two roles in one service count once), and pairs scheduled in the period who never served together. Optional `volunteer` (first name or id) shows only that person's pairs. `limit` (default 10) cuts each list; `total` is the full size. Only shows history; suggests no schedule.",
+      inputSchema: {
+        ministry: z.string().min(1).describe("Ministry id, e.g. worship"),
+        from: z.string().describe("First day, YYYY-MM-DD"),
+        to: z.string().describe("Last day, YYYY-MM-DD"),
+        volunteer: z.string().min(1).optional().describe("Volunteer first name (e.g. Ryan) or exact id"),
+        limit: z.number().int().min(1).max(200).optional().describe("Pairs per list (default 10)"),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ ministry, from, to, volunteer, limit }) => {
+      try {
+        const [first] = parseDates([from]);
+        const [last] = parseDates([to]);
+        if (first! > last!) throw new Error(`from (${first}) is after to (${last})`);
+        await source.getMinistry(ministry);
+        const [volunteers, history] = await Promise.all([
+          source.getVolunteers(ministry),
+          source.getHistory(ministry, first!, last!),
+        ]);
+        const view = buildPartnerships({
+          volunteers,
+          history,
+          from: first!,
+          to: last!,
+          ...(volunteer !== undefined && { volunteer }),
+          ...(limit !== undefined && { limit }),
         });
         return {
           content: [{ type: "text", text: json(view) }],
