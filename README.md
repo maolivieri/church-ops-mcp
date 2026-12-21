@@ -34,7 +34,7 @@ chord charts live in this repository.
 | Domain types and `DataSource` port | ✅ |
 | Fake church-ops for tests | ✅ |
 | Schedule optimizer | moving to church-ops ([reference implementation](https://github.com/maolivieri/church-ops-mcp/tree/9c3bb8acda71d9533d05bc4bd37921751b88d54d/packages/core)) |
-| MCP server (stdio): `get_schedule`, `list_availability`, roster and schedule resources | ✅ (fixture data only) |
+| MCP server (stdio): `get_schedule`, `list_availability`, `record_unavailability`, roster and schedule resources | ✅ (fixture data only) |
 | `build_schedule` / `swap_volunteer` / `explain_schedule`, repertoire | planned |
 | church-ops adapter | waits for the church-ops API tickets |
 | Remote server with leader login (OAuth) | later |
@@ -52,6 +52,7 @@ reads the fictitious fixture church; the church-ops adapter comes later.
 | ---- | ---- |
 | Tool | `get_schedule({ ministry, month })` — each service of the month (date, time), who is in each role (first names) and the open seats. `month` is `YYYY-MM`. |
 | Tool | `list_availability({ ministry, month, role?, volunteer? })` — per service and role, who plays it and is free that day (`available`) and who declared an absence (`unavailable`, with the note); `assigned: true` marks who is already scheduled. Read-only; suggests no one. |
+| Tool | `record_unavailability({ ministry, volunteer, dates, note?, dryRun? })` — records absences for a volunteer (first name or id) on explicit `YYYY-MM-DD` days. Write tool: `dryRun: true` shows what would be saved; existing days are not duplicated or changed; `assignedOn` is informative and the schedule is untouched. |
 | Resource | `church-ops://roster` — roles, seats per service and who plays each |
 | Resource template | `church-ops://schedule/{yyyy-mm}` — same content as `get_schedule` |
 

@@ -32,3 +32,7 @@ One entry per pull request at most; keep each to a few lines.
 ## 2026-12-16 — #4 list_availability tool
 - Added `list_availability` (packages/server/src/availability.ts): per service and role, available / unavailable (with note), informative assigned: true, optional role and volunteer filters (unknown id is an error).
 - Watch out: the fixture draws random absences; tests that need a given one add it with saveUnavailability, or use explicit data in the pure function. The monthly limit is church-ops rule and stays out.
+
+## 2026-12-21 — #5 record_unavailability tool
+- Added `record_unavailability` (packages/server/src/unavailability.ts): name→id by exact first name (case/accents ignored) or id, calendar date validation without `Date`, existing days filtered before `saveUnavailability`. Two-step write = `dryRun` first, then the same call; the client asks the leader (`readOnlyHint: false`, `idempotentHint: true`).
+- Watch out: `FixtureSource` data arrays are shared across instances; in tests reassign (`source.data.x = [...]`) instead of `push`, or later tests see the change.
